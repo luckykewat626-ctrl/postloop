@@ -667,8 +667,7 @@
       <a href="sample-pack.html" style="text-decoration:underline;">Before/After Sample</a> ·
       <a href="carousel.html" style="text-decoration:underline;">PNG Carousel Exporter</a> ·
       <a href="banners.html" style="text-decoration:underline;">Promo Banners</a> ·
-      <a href="legal.html" style="text-decoration:underline;">Privacy, Terms &amp; Refunds</a> ·
-      <a href="mailto:luckykewat626@gmail.com" style="text-decoration:underline;">luckykewat626@gmail.com</a>
+      <a href="legal.html" style="text-decoration:underline;">Privacy, Terms &amp; Refunds</a>
     </div>
   </footer>
 
@@ -685,10 +684,7 @@
       <button type="submit" class="btn btn-primary" style="width:100%;">Submit Request</button>
     </form>
     <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.78rem; color:var(--muted);">
-      <span style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--indigo); font-weight:700; text-decoration:underline;">WhatsApp</a>
-        <a id="emailDirectLink" href="mailto:luckykewat626@gmail.com" style="color:var(--indigo); font-weight:700; text-decoration:underline;">Email Us</a>
-      </span>
+      <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--indigo); font-weight:700; text-decoration:underline;">Message on WhatsApp</a>
       <a href="legal.html#privacy" style="text-decoration:underline;">Privacy</a>
     </div>
   </dialog>
@@ -699,7 +695,6 @@
     const STORAGE_KEY = 'postloop_backup_v1';
     const WAITLIST_KEY = 'postloop_waitlist_local_v1';
     const API_BASE = 'http://127.0.0.1:8787';
-    const CONTACT_EMAIL = 'luckykewat626@gmail.com';
     const WHATSAPP_NUMBER = '916264927410';
     const PAGE_SIZE = 5;
 
@@ -1311,8 +1306,6 @@ Never hang up a call without a clear next step: either start date, deposit link,
           ? 'Hi PostLoop! I am interested in the Done-For-You content repurposing retainer.'
           : 'Hi PostLoop! Please add me to the Pro AI waitlist.';
         waDirectLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
-        const emailEl = document.getElementById('emailDirectLink');
-        if (emailEl) emailEl.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(isRetainer ? 'PostLoop Retainer Inquiry' : 'PostLoop Pro Waitlist')}`;
         if (typeof leadModal.showModal === 'function') leadModal.showModal();
       });
     });

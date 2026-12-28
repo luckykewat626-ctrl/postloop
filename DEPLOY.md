@@ -3,8 +3,8 @@
 Everything you can build locally is now complete in `postloop-kit/`. Only your personal accounts/keys remain to go live:
 
 ## 1. Replace Placeholders (2 Minutes)
-- `legal.html`: contact email & WhatsApp are already set (`luckykewat626@gmail.com` / `+91 6264927410`); update `[Your Name / Business Name]` & `[City, Country]` if needed
-- `index.html`: `CONTACT_EMAIL` & `WHATSAPP_NUMBER` are already set; update `API_BASE` once your backend is live
+- `legal.html`: WhatsApp is set (`+91 6264927410`); add a public support email if desired and update `[Your Name / Business Name]` & `[City, Country]`
+- `index.html`: `WHATSAPP_NUMBER` is set; update `API_BASE` once your backend is live
 - `banners.html` / `carousel.html`: type your real `@handle` and live site URL
 
 ## 2. Deploy Frontend Free (Cloudflare Pages or Vercel — ₹0)
