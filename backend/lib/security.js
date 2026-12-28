@@ -30,14 +30,14 @@ export function verifyPassword(password, storedHash) {
 /**
  * Stateless HMAC-SHA256 bearer token (replace with JWT/Supabase Auth if needed).
  */
-export function signToken(payload, secret, ttlSec = 60 * 60 * 24) {
-  const data = { ...payload, exp: Math.floor(Date.now() / 1000) + ttlSec };
+export function signToken(payload, secret, ttlSec = 60 * 60 * 24, { iss = 'postloop-api', aud = 'postloop-web' } = {}) {
+  const data = { ...payload, iss, aud, exp: Math.floor(Date.now() / 1000) + ttlSec };
   const body = Buffer.from(JSON.stringify(data)).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
   return `${body}.${sig}`;
 }
 
-export function verifyToken(token, secret) {
+export function verifyToken(token, secret, { iss = 'postloop-api', aud = 'postloop-web' } = {}) {
   if (!token || typeof token !== 'string') return null;
   const parts = token.split('.');
   if (parts.length !== 2) return null;
@@ -49,6 +49,7 @@ export function verifyToken(token, secret) {
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (payload.iss !== iss || payload.aud !== aud) return null;
     return payload;
   } catch {
     return null;
@@ -66,6 +67,77 @@ export function hasRole(user, allowedRoles) {
 
 export function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length <= 254;
+}
+
+export function isValidHttpUrl(url) {
+  if (typeof url !== 'string') return false;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reject unexpected fields (prevents mass assignment & prototype pollution).
+ */
+export function pickAllowedFields(obj, allowedKeys) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    const err = new Error('Request body must be a JSON object');
+    err.status = 400;
+    throw err;
+  }
+  const forbidden = new Set(['__proto__', 'constructor', 'prototype']);
+  for (const key of Object.keys(obj)) {
+    if (forbidden.has(key)) {
+      const err = new Error('Forbidden property in payload');
+      err.status = 400;
+      throw err;
+    }
+    if (!allowedKeys.includes(key)) {
+      const err = new Error(`Unexpected field: ${key}`);
+      err.status = 400;
+      throw err;
+    }
+  }
+  const clean = {};
+  for (const k of allowedKeys) {
+    if (Object.prototype.hasOwnProperty.call(obj, k)) clean[k] = obj[k];
+  }
+  return clean;
+}
+
+/**
+ * Per-account brute-force login lockout helper.
+ */
+export function createLoginLockout({ maxAttempts = 5, lockMs = 5 * 60_000 } = {}) {
+  const attempts = new Map();
+  return {
+    isLocked(key) {
+      const entry = attempts.get(key);
+      if (!entry) return 0;
+      if (entry.lockedUntil && Date.now() < entry.lockedUntil) {
+        return Math.ceil((entry.lockedUntil - Date.now()) / 1000);
+      }
+      if (entry.lockedUntil && Date.now() >= entry.lockedUntil) {
+        attempts.delete(key);
+      }
+      return 0;
+    },
+    recordFailure(key) {
+      const entry = attempts.get(key) || { count: 0, lockedUntil: 0 };
+      entry.count++;
+      if (entry.count >= maxAttempts) {
+        entry.lockedUntil = Date.now() + lockMs;
+      }
+      attempts.set(key, entry);
+      return entry;
+    },
+    reset(key) {
+      attempts.delete(key);
+    }
+  };
 }
 
 /**

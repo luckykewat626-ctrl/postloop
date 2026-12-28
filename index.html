@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8787; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>PostLoop — Turn 1 Video Transcript Into 10 Content Assets</title>
   <meta name="description" content="Paste any YouTube transcript, SRT/VTT captions, podcast notes, or blog post and instantly repurpose it into Shorts hooks, X threads, LinkedIn posts, carousels, and newsletters." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -684,7 +686,7 @@
     </form>
     <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.78rem; color:var(--muted);">
       <span style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a id="waDirectLink" href="#" target="_blank" rel="noopener" style="color:var(--indigo); font-weight:700; text-decoration:underline;">WhatsApp</a>
+        <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--indigo); font-weight:700; text-decoration:underline;">WhatsApp</a>
         <a id="emailDirectLink" href="mailto:luckykewat626@gmail.com" style="color:var(--indigo); font-weight:700; text-decoration:underline;">Email Us</a>
       </span>
       <a href="legal.html#privacy" style="text-decoration:underline;">Privacy</a>
@@ -1235,13 +1237,28 @@ Never hang up a call without a clear next step: either start date, deposit link,
     document.getElementById('fileInput').addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (!f) return;
+      const allowedExt = /\.(txt|srt|vtt|md)$/i;
+      const MAX_BYTES = 1024 * 1024; // 1 MB limit
+      const MAX_CHARS = 50000;
+      if (!allowedExt.test(f.name)) {
+        e.target.value = '';
+        toastMsg('Only .txt, .srt, .vtt, or .md files are allowed.');
+        return;
+      }
+      if (f.size > MAX_BYTES) {
+        e.target.value = '';
+        toastMsg('File too large (max 1 MB).');
+        return;
+      }
       const r = new FileReader();
       r.onload = () => {
-        sourceEl.value = String(r.result || '');
+        const raw = String(r.result || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+        sourceEl.value = raw.length > MAX_CHARS ? raw.slice(0, MAX_CHARS) : raw;
         updateWordCount();
         saveBackup();
-        toastMsg(`Loaded ${f.name} (timestamps auto-cleaned)`);
+        toastMsg(raw.length > MAX_CHARS ? 'Loaded first 50,000 chars (size limit).' : `Loaded ${f.name} (timestamps auto-cleaned)`);
       };
+      r.onerror = () => toastMsg('Failed to read file.');
       r.readAsText(f);
     });
 
@@ -1302,8 +1319,12 @@ Never hang up a call without a clear next step: either start date, deposit link,
     document.getElementById('closeModalBtn').addEventListener('click', () => leadModal.close());
     leadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('leadEmail').value.trim();
-      const note = document.getElementById('leadNote').value.trim();
+      const email = document.getElementById('leadEmail').value.trim().toLowerCase();
+      const note = document.getElementById('leadNote').value.trim().replace(/[\u0000-\u001F]/g, '').slice(0, 200);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toastMsg('Please enter a valid email address.');
+        return;
+      }
       let sentToApi = false;
       try {
         const resp = await fetchWithTimeout(`${API_BASE}/api/waitlist`, {

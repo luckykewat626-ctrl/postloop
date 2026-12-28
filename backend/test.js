@@ -9,7 +9,7 @@ const tmpBackup = path.join(os.tmpdir(), `postloop-test-backup-${Date.now()}.jso
 const sample = 'Most freelancers lose time sending huge PDF proposals. Instead send a quick two-minute audit video showing three booking leaks and one live demo.';
 
 async function run() {
-  const app = createApp({ port: 0, rateLimitMax: 25, backupFile: tmpBackup, waitlistFile: `${tmpBackup}.waitlist` });
+  const app = createApp({ port: 0, rateLimitMax: 25, quietLogs: true, lockoutMax: 3, backupFile: tmpBackup, waitlistFile: `${tmpBackup}.waitlist` });
   await new Promise((r) => app.server.listen(0, '127.0.0.1', r));
   const { port } = app.server.address();
   const base = `http://127.0.0.1:${port}`;
@@ -30,18 +30,62 @@ async function run() {
     assert.equal(wl.status, 201);
     console.log('PASS waitlist lead capture');
 
-    // 2. Register & Login + Password never exposed
+    // 2. Register rejects mass assignment (unexpected `role` field)
+    const badMass = await fetch(`${base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'hacker@example.com', password: 'StrongPassword123!', role: 'agency_admin' })
+    });
+    assert.equal(badMass.status, 400, 'Unexpected role field must be rejected');
+
+    // 2b. Prototype pollution rejected
+    const proto = await fetch(`${base}/api/repurpose`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"__proto__":{"polluted":true},"transcript":"' + sample + '"}'
+    });
+    assert.equal(proto.status, 400, '__proto__ must be rejected');
+
+    // 2c. Clean Register + Security Headers + Password never exposed
     const reg = await fetch(`${base}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'creator@example.com', password: 'StrongPassword123!', role: 'agency_admin' })
+      body: JSON.stringify({ email: 'creator@example.com', password: 'StrongPassword123!' })
     });
     assert.equal(reg.status, 201);
+    assert.equal(reg.headers.get('cache-control'), 'no-store');
+    assert.equal(reg.headers.get('x-frame-options'), 'DENY');
+    assert.ok(reg.headers.get('x-request-id'));
     const regJson = await reg.json();
-    assert.equal(regJson.user.role, 'free', 'Self-assigned admin must be blocked');
+    assert.equal(regJson.user.role, 'free');
     assert.equal('passwordHash' in regJson.user, false);
     const token = regJson.token;
-    console.log('PASS auth register (no privilege escalation, hash hidden)');
+    console.log('PASS auth register, mass-assignment block, proto guard & security headers');
+
+    // 2d. Brute-force login lockout (3 failed attempts -> 429)
+    for (let i = 0; i < 3; i++) {
+      const f = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'creator@example.com', password: 'WrongPassword!' })
+      });
+      assert.equal(f.status, 401);
+    }
+    const locked = await fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'creator@example.com', password: 'StrongPassword123!' })
+    });
+    assert.equal(locked.status, 429);
+    console.log('PASS login brute-force lockout (429)');
+
+    // 2e. CORS allowlist blocks unknown origin
+    const badCors = await fetch(`${base}/api/repurpose`, {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://evil.example' }
+    });
+    assert.equal(badCors.status, 403);
+    console.log('PASS CORS allowlist rejects unknown origin');
 
     // 3. RBAC blocks non-admin on admin route
     const adm = await fetch(`${base}/api/admin/metrics`, { headers: { Authorization: `Bearer ${token}` } });

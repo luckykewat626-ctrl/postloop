@@ -40,6 +40,7 @@ create table if not exists jobs (
   updated_at timestamptz not null default now(),
   unique (user_id, idempotency_key)
 );
+create index if not exists idx_jobs_user_status on jobs(user_id, status, created_at desc);
 
 create table if not exists waitlist_leads (
   id uuid primary key default gen_random_uuid(),
@@ -48,6 +49,7 @@ create table if not exists waitlist_leads (
   note text not null default '',
   created_at timestamptz not null default now()
 );
+create index if not exists idx_waitlist_created on waitlist_leads(created_at desc);
 
 -- Enable Row-Level Security (Supabase / Postgres RLS)
 alter table content_packs enable row level security;

@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>PostLoop — Promo Banners &amp; Carousel Studio (EN + Hinglish)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -430,7 +432,13 @@
       const meta = document.createElement('div');
       meta.className = 'card-meta';
       const info = document.createElement('div');
-      info.innerHTML = `<div class="card-title">${title}</div><div class="card-sub">${subtitle} · ${w}×${h}</div>`;
+      const titleEl = document.createElement('div');
+      titleEl.className = 'card-title';
+      titleEl.textContent = title;
+      const subEl = document.createElement('div');
+      subEl.className = 'card-sub';
+      subEl.textContent = `${subtitle} · ${w}×${h}`;
+      info.append(titleEl, subEl);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dl-btn';
