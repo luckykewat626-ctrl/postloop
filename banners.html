@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostLoop — Promo Banners &amp; Carousel Studio (EN + Hinglish)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1120;
+      --panel: #111827;
+      --border: #1F2937;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --indigo: #4F46E5;
+      --violet: #7C3AED;
+      --orange: #EA580C;
+      --green: #10B981;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .top h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .top p { font-size: 0.86rem; color: var(--muted); }
+
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+    @media (min-width: 720px) {
+      .controls { grid-template-columns: auto 1fr 1fr; }
+    }
+    .ctrl-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ctrl-input {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+    .ctrl-input:focus { outline: none; border-color: #6366F1; }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 3px;
+      height: 40px;
+      align-items: center;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0 14px;
+      height: 32px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--indigo); color: #fff; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 780px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #0F172A;
+    }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card-title { font-size: 0.92rem; font-weight: 700; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+    .dl-btn {
+      border: none;
+      background: var(--indigo);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .dl-btn:hover { background: #4338CA; }
+    .note {
+      margin-top: 22px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-size: 0.82rem;
+      color: #C7D2FE;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: #10B981;
+      color: #052E16;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0;
+      transition: all 180ms ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>PostLoop Creative Studio</h1>
+        <p>Switch EN / Hinglish, type your handle &amp; link, and download full-res PNGs live.</p>
+      </div>
+      <a href="index.html" style="color:#A5B4FC; font-weight:700; font-size:0.86rem; text-decoration:none;">← Back to PostLoop App</a>
+    </div>
+
+    <!-- Live Customization Bar -->
+    <div class="controls" aria-label="Customize all banners">
+      <div>
+        <span class="ctrl-label">Language</span>
+        <div class="lang-toggle" role="group" aria-label="Banner language">
+          <button type="button" class="lang-btn active" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="hi">Hinglish</button>
+        </div>
+      </div>
+      <div>
+        <label class="ctrl-label" for="handleInput">Your Handle (IG / X / YT)</label>
+        <input id="handleInput" class="ctrl-input" type="text" placeholder="@postloop" value="@yourhandle" />
+      </div>
+      <div>
+        <label class="ctrl-label" for="urlInput">Website / Link</label>
+        <input id="urlInput" class="ctrl-input" type="text" placeholder="postloop.pages.dev" value="postloop.app" />
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="banners">3 Square Banners (1080×1080)</button>
+      <button type="button" class="tab" data-tab="carousel">5-Slide Launch Carousel (1080×1080)</button>
+      <button type="button" class="tab" data-tab="headers">X Header (1500×500) &amp; Story (1080×1920)</button>
+    </div>
+
+    <div id="tab-banners" class="section active">
+      <div class="grid grid-3" id="bannersGrid"></div>
+    </div>
+    <div id="tab-carousel" class="section">
+      <div class="grid grid-3" id="carouselGrid"></div>
+    </div>
+    <div id="tab-headers" class="section">
+      <div class="grid" id="headersGrid"></div>
+    </div>
+
+    <div class="note">
+      <strong>Pro Tip:</strong> Apna real <code>@handle</code> aur Cloudflare/Vercel link upar type karo — saare 10 PNG banners instant update ho jaate hain. <strong>Hinglish</strong> toggle dabao India Instagram/Reels audience ke liye!
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FONT = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+    const toast = document.getElementById('toast');
+    const handleInput = document.getElementById('handleInput');
+    const urlInput = document.getElementById('urlInput');
+
+    let lang = 'en';
+
+    const COPY = {
+      en: {
+        b1Pill: 'FREE BROWSER TOOL',
+        b1H1: '1 Video.',
+        b1H2: '10 Posts.',
+        b1Sub: 'Paste any YouTube or podcast transcript. Instantly get Hooks, X Thread, LinkedIn Post, Carousel & Newsletter.',
+        b1Tags: ['5 Reel Hooks', 'X Thread', 'LinkedIn Post', '7-Slide Carousel', 'Newsletter', '7-Day Plan'],
+        b1Cta: 'Try Free Today →',
+
+        b2Pill: 'FOR CREATORS & FOUNDERS',
+        b2H: 'Stop letting great videos die in 24 hours.',
+        b2Stats: [['1', 'Transcript pasted'], ['10', 'Ready-to-post assets'], ['₹0', 'Privacy-safe MVP']],
+        b2Cta: 'Generate Your Pack →',
+
+        b3H1: '1 Transcript In.',
+        b3H2: 'Full Week Out.',
+        b3Rows: [
+          ['01', 'Reels / Shorts', '5 Viral Hooks + 45s Script'],
+          ['02', 'X / Twitter', '6-Part Thread (280-char safe)'],
+          ['03', 'LinkedIn & IG', 'Authority Post + 7-Slide Carousel'],
+          ['04', 'Growth', 'Newsletter, SEO Tags & 7-Day Plan']
+        ],
+        b3Cta: 'Launch Free Pack →',
+
+        slides: [
+          { num: '01 / 05', eyebrow: 'CREATOR PLAYBOOK', headline: 'How to turn 1 video into 10 posts in 10 minutes.', body: 'You already did the hard work recording the video. Stop letting 90% of its reach go to waste.', cta: 'Swipe to see the system →', dark: true },
+          { num: '02 / 05', eyebrow: 'THE MISTAKE', headline: 'Posting once and hoping the algorithm saves you.', body: 'One YouTube upload or Reel gets seen by a fraction of your audience. Top creators repeat the same core insight in multiple formats.', cta: 'Next: The Repurposing Loop →', dark: false },
+          { num: '03 / 05', eyebrow: 'STEP 1 — EXTRACT', headline: 'Clean your transcript & grab 3 punchy moments.', body: 'Look for: (1) bold numbers or results, (2) mistakes to avoid, (3) clear step-by-step frameworks. Each one becomes its own post.', cta: 'Next: Where it goes →', dark: false },
+          { num: '04 / 05', eyebrow: 'STEP 2 — DISTRIBUTE', headline: '1 Transcript → 7 Days of Content.', body: 'Mon: LinkedIn + X Thread · Tue: 45s Reel · Wed: 7-Slide Carousel · Thu: Quote Card · Fri: Newsletter · Sat: Hook A/B Retest.', cta: 'Next: Skip manual work →', dark: false },
+          { num: '05 / 05', eyebrow: 'FREE TOOL', headline: 'Try PostLoop free — zero signup needed.', body: 'Paste any transcript or .SRT caption file and export all 10 ready-to-post assets in one click. 100% private in your browser.', cta: 'Save + Comment "LOOP" →', dark: true }
+        ],
+
+        xH: '1 Video → 10 Posts.',
+        xSub: 'Free transcript repurposer for creators, founders & agencies.',
+        xPill: 'Hooks · Threads · LinkedIn · Carousels · Email',
+
+        stPill: 'STOP POSTING ONCE',
+        stH: 'Turn 1 video into a full week of content.',
+        stItems: ['• 5 Scroll-Stopping Reel Hooks', '• 45-Second Short Script', '• 6-Part X / Twitter Thread', '• LinkedIn Post + 7-Slide Carousel', '• Email Newsletter + SEO Tags'],
+        stCta: 'Try PostLoop Free →',
+        stFoot: '100% browser-based · Paste SRT or transcript'
+      },
+      hi: {
+        b1Pill: 'FREE TOOL · ₹0 ME',
+        b1H1: '1 Video.',
+        b1H2: '10 Posts.',
+        b1Sub: 'Koi bhi YouTube ya podcast transcript paste karo. Turant pao Reel Hooks, X Thread, LinkedIn Post, Carousel & Newsletter.',
+        b1Tags: ['5 Reel Hooks', 'X Thread', 'LinkedIn Post', '7-Slide Carousel', 'Newsletter', '7-Day Plan'],
+        b1Cta: 'Abhi Free Try Karo →',
+
+        b2Pill: 'CREATORS & FOUNDERS KE LIYE',
+        b2H: 'Apne badhiya videos ko 24 ghante me marne mat do.',
+        b2Stats: [['1', 'Transcript paste karo'], ['10', 'Ready-to-post assets'], ['₹0', 'Browser me private']],
+        b2Cta: 'Apna Pack Banao →',
+
+        b3H1: '1 Transcript Dalo.',
+        b3H2: 'Poore Hafte Ka Content.',
+        b3Rows: [
+          ['01', 'Reels / Shorts', '5 Viral Hooks + 45s Script'],
+          ['02', 'X / Twitter', '6-Part Thread (280-char safe)'],
+          ['03', 'LinkedIn & IG', 'Authority Post + 7-Slide Carousel'],
+          ['04', 'Growth', 'Newsletter, SEO Tags & 7-Day Plan']
+        ],
+        b3Cta: 'Free Pack Banao →',
+
+        slides: [
+          { num: '01 / 05', eyebrow: 'CREATOR SYSTEM', headline: '1 video se 10 posts kaise banayein sirf 10 min me.', body: 'Video record karne ki mehnat toh ho chuki hai. Ab 90% reach ko waste mat hone do.', cta: 'System dekhne ke liye swipe karo →', dark: true },
+          { num: '02 / 05', eyebrow: 'SABSE BADI GALTI', headline: 'Sirf 1 baar post karke views ka wait karna.', body: 'Ek YouTube upload ya Reel sirf kuch hi logon tak pahunchta hai. Smart creators ek hi idea ko multiple formats me post karte hain.', cta: 'Next: Repurposing Loop →', dark: false },
+          { num: '03 / 05', eyebrow: 'STEP 1 — EXTRACT', headline: 'Transcript clean karo aur 3 best points uthao.', body: 'Dhoondho: (1) solid numbers ya results, (2) common galtiyan, (3) simple step-by-step tareeka. Har point ek alag post banega.', cta: 'Next: Kahan post karein →', dark: false },
+          { num: '04 / 05', eyebrow: 'STEP 2 — DISTRIBUTE', headline: '1 Transcript → 7 Din Ka Content Ready.', body: 'Mon: LinkedIn + X Thread · Tue: 45s Reel · Wed: 7-Slide Carousel · Thu: Quote Card · Fri: Newsletter · Sat: Naya Hook test.', cta: 'Next: Manual kaam skip karo →', dark: false },
+          { num: '05 / 05', eyebrow: 'FREE TOOL', headline: 'PostLoop free try karo — koi signup nahi.', body: 'Koi bhi transcript ya .SRT caption paste karo aur 1 click me saare 10 ready assets pao. 100% browser me private.', cta: 'Save + Comment "LOOP" →', dark: true }
+        ],
+
+        xH: '1 Video → 10 Posts.',
+        xSub: 'Creators, founders & agencies ke liye free transcript repurposer.',
+        xPill: 'Hooks · Threads · LinkedIn · Carousels · Email',
+
+        stPill: 'EK BAAR POST MAT KARO',
+        stH: '1 video se poore hafte ka content ready karo.',
+        stItems: ['• 5 Scroll-Stopping Reel Hooks', '• 45-Second Short Script', '• 6-Part X / Twitter Thread', '• LinkedIn Post + 7-Slide Carousel', '• Email Newsletter + SEO Tags'],
+        stCta: 'PostLoop Free Try Karo →',
+        stFoot: '100% browser-based · SRT ya transcript paste karo'
+      }
+    };
+
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getBrandMeta() {
+      return {
+        handle: handleInput.value.trim() || '@yourhandle',
+        url: urlInput.value.trim() || 'postloop.app'
+      };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawLogo(ctx, x, y, size, darkText) {
+      const grad = ctx.createLinearGradient(x, y, x + size, y + size);
+      grad.addColorStop(0, '#4F46E5');
+      grad.addColorStop(1, '#7C3AED');
+      roundRect(ctx, x, y, size, size, size * 0.28);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(3, size * 0.09);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const p = size * 0.24;
+      const w = size - p * 2;
+      ctx.beginPath();
+      ctx.moveTo(x + p, y + p + w * 0.35);
+      ctx.lineTo(x + p + w, y + p + w * 0.35);
+      ctx.lineTo(x + p + w * 0.72, y + p + w * 0.08);
+      ctx.moveTo(x + p + w, y + p + w * 0.65);
+      ctx.lineTo(x + p, y + p + w * 0.65);
+      ctx.lineTo(x + p + w * 0.28, y + p + w * 0.92);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = `800 ${Math.round(size * 0.62)}px ${FONT}`;
+      ctx.fillStyle = darkText ? '#0F172A' : '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText('PostLoop', x + size + size * 0.28, y + size / 2 + 1);
+    }
+
+    function drawHandleTag(ctx, text, rightX, y, darkText) {
+      ctx.font = `600 22px ${FONT}`;
+      ctx.fillStyle = darkText ? '#475569' : '#E0E7FF';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, rightX, y);
+      ctx.textAlign = 'left';
+    }
+
+    function drawFooterMeta(ctx, leftText, x, y, darkText) {
+      ctx.font = `700 22px ${FONT}`;
+      ctx.fillStyle = darkText ? '#475569' : '#CBD5E1';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(leftText, x, y);
+    }
+
+    function wrapText(ctx, text, x, y, maxW, lineH) {
+      const words = text.split(' ');
+      let line = '';
+      let cy = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, cy);
+          line = words[i];
+          cy += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, cy);
+      return cy + lineH;
+    }
+
+    function drawPill(ctx, text, x, y, bg, fg, fontSize = 24, px = 26, py = 12) {
+      ctx.font = `700 ${fontSize}px ${FONT}`;
+      const w = ctx.measureText(text).width + px * 2;
+      const h = fontSize + py * 2;
+      roundRect(ctx, x, y, w, h, h / 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(text, x + px, y + h / 2 + 1);
+      return { w, h };
+    }
+
+    function makeCard(container, title, subtitle, filenameBase, w, h, drawFn) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      const info = document.createElement('div');
+      info.innerHTML = `<div class="card-title">${title}</div><div class="card-sub">${subtitle} · ${w}×${h}</div>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dl-btn';
+      btn.textContent = 'Download PNG';
+      btn.addEventListener('click', () => {
+        const fname = `${filenameBase}-${lang}-${w}x${h}.png`;
+        const a = document.createElement('a');
+        a.download = fname;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        notify(`Saved ${fname}`);
+      });
+      meta.append(info, btn);
+      card.append(canvas, meta);
+      container.appendChild(card);
+
+      return () => {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        drawFn(ctx, w, h, COPY[lang], getBrandMeta());
+      };
+    }
+
+    const renders = [];
+
+    // ─── 1. Square Banners ────────────────────────────────────────────
+    const bannersGrid = document.getElementById('bannersGrid');
+
+    renders.push(makeCard(bannersGrid, 'Option 1: Gradient Mesh', 'Modern SaaS · High energy', 'postloop-gradient', 1080, 1080, (ctx, w, h, c, m) => {
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#312E81');
+      bg.addColorStop(0.55, '#4F46E5');
+      bg.addColorStop(1, '#7C3AED');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const g1 = ctx.createRadialGradient(880, 180, 40, 880, 180, 420);
+      g1.addColorStop(0, 'rgba(234, 88, 12, 0.42)');
+      g1.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+
+      drawLogo(ctx, 92, 86, 56, false);
+      drawHandleTag(ctx, m.handle, 988, 114, false);
+      drawPill(ctx, c.b1Pill, 92, 205, 'rgba(255,255,255,0.16)', '#FFFFFF', 22, 22, 11);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 92px ${FONT}`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(c.b1H1, 92, 290);
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillText(c.b1H2, 92, 392);
+
+      ctx.fillStyle = '#E0E7FF';
+      ctx.font = `500 33px ${FONT}`;
+      wrapText(ctx, c.b1Sub, 92, 526, 880, 46);
+
+      let cx = 92, cy = 720;
+      c.b1Tags.forEach((t) => {
+        ctx.font = `700 23px ${FONT}`;
+        const tw = ctx.measureText(t).width + 40;
+        if (cx + tw > 980) { cx = 92; cy += 66; }
+        drawPill(ctx, t, cx, cy, 'rgba(15,23,42,0.42)', '#F8FAFC', 23, 20, 14);
+        cx += tw + 14;
+      });
+
+      drawFooterMeta(ctx, m.url, 92, 945, false);
+      drawPill(ctx, c.b1Cta, 625, 912, '#FFFFFF', '#312E81', 26, 30, 17);
+    }));
+
+    renders.push(makeCard(bannersGrid, 'Option 2: Bold Editorial', 'Minimal light · High trust', 'postloop-editorial', 1080, 1080, (ctx, w, h, c, m) => {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillRect(0, 0, w, 18);
+
+      drawLogo(ctx, 90, 88, 56, true);
+      drawHandleTag(ctx, m.handle, 990, 116, true);
+      drawPill(ctx, c.b2Pill, 90, 205, '#FFF7ED', '#C2410C', 22, 22, 11);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `800 78px ${FONT}`;
+      ctx.textBaseline = 'top';
+      wrapText(ctx, c.b2H, 90, 286, 900, 90);
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(90, 620, 900, 3);
+
+      c.b2Stats.forEach((s, i) => {
+        const sx = 90 + i * 310;
+        ctx.fillStyle = i === 1 ? '#4F46E5' : '#0F172A';
+        ctx.font = `800 72px ${FONT}`;
+        ctx.fillText(s[0], sx, 665);
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 24px ${FONT}`;
+        ctx.fillText(s[1], sx, 756);
+      });
+
+      drawFooterMeta(ctx, m.url, 90, 940, true);
+      drawPill(ctx, c.b2Cta, 580, 906, '#0F172A', '#FFFFFF', 26, 32, 17);
+    }));
+
+    renders.push(makeCard(bannersGrid, 'Option 3: Geometric Dark', 'Sleek dark UI · Glass card', 'postloop-geometric', 1080, 1080, (ctx, w, h, c, m) => {
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= w; i += 90) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(540, 220, 30, 540, 220, 480);
+      glow.addColorStop(0, 'rgba(79,70,229,0.45)');
+      glow.addColorStop(1, 'rgba(79,70,229,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+
+      drawLogo(ctx, 92, 84, 54, false);
+      drawHandleTag(ctx, m.handle, 988, 111, false);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 68px ${FONT}`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(c.b3H1, 540, 210);
+      ctx.fillStyle = '#A5B4FC';
+      ctx.font = `800 60px ${FONT}`;
+      ctx.fillText(c.b3H2, 540, 294);
+
+      roundRect(ctx, 96, 420, 888, 410, 26);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(165, 180, 252, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      c.b3Rows.forEach((r, idx) => {
+        const ry = 472 + idx * 86;
+        ctx.fillStyle = '#4F46E5';
+        roundRect(ctx, 138, ry, 58, 46, 12);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 22px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(r[0], 167, ry + 24);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#A5B4FC';
+        ctx.font = `700 21px ${FONT}`;
+        ctx.fillText(r[1], 222, ry + 12);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = `600 27px ${FONT}`;
+        ctx.fillText(r[2], 222, ry + 42);
+      });
+
+      drawFooterMeta(ctx, m.url, 96, 942, false);
+      drawPill(ctx, c.b3Cta, 600, 908, '#10B981', '#052E16', 26, 32, 17);
+    }));
+
+    // ─── 2. Carousel Slides ───────────────────────────────────────────
+    const carouselGrid = document.getElementById('carouselGrid');
+    for (let i = 0; i < 5; i++) {
+      renders.push(makeCard(carouselGrid, `Slide ${i + 1}`, i === 0 ? 'Cover Hook' : i === 4 ? 'Closing CTA' : 'Value Slide', `postloop-carousel-slide-${i + 1}`, 1080, 1080, (ctx, w, h, c, m) => {
+        const s = c.slides[i];
+        if (s.dark) {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#0F172A');
+          g.addColorStop(1, '#312E81');
+          ctx.fillStyle = g;
+        } else {
+          ctx.fillStyle = '#F8FAFC';
+        }
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = s.dark ? '#6366F1' : '#4F46E5';
+        ctx.fillRect(0, 0, w, 16);
+
+        drawLogo(ctx, 88, 80, 50, !s.dark);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = s.dark ? '#A5B4FC' : '#64748B';
+        ctx.font = `700 24px ${FONT}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${m.handle} · ${s.num}`, 992, 105);
+        ctx.textAlign = 'left';
+
+        drawPill(ctx, s.eyebrow, 88, 215, s.dark ? 'rgba(99,102,241,0.28)' : '#EEF2FF', s.dark ? '#C7D2FE' : '#4F46E5', 22, 22, 10);
+
+        ctx.fillStyle = s.dark ? '#FFFFFF' : '#0F172A';
+        ctx.font = `800 68px ${FONT}`;
+        ctx.textBaseline = 'top';
+        const afterH = wrapText(ctx, s.headline, 88, 298, 904, 80);
+
+        ctx.fillStyle = s.dark ? '#CBD5E1' : '#475569';
+        ctx.font = `500 35px ${FONT}`;
+        wrapText(ctx, s.body, 88, afterH + 34, 880, 50);
+
+        ctx.fillStyle = s.dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0';
+        ctx.fillRect(88, 875, 904, 2);
+
+        ctx.fillStyle = s.dark ? '#A5B4FC' : '#4F46E5';
+        ctx.font = `700 27px ${FONT}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s.cta, 88, 935);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = s.dark ? '#94A3B8' : '#64748B';
+        ctx.font = `600 22px ${FONT}`;
+        ctx.fillText(m.url, 992, 935);
+        ctx.textAlign = 'left';
+      }));
+    }
+
+    // ─── 3. X Header & Story ──────────────────────────────────────────
+    const headersGrid = document.getElementById('headersGrid');
+
+    renders.push(makeCard(headersGrid, 'Twitter / X Header Banner', 'Profile-avatar safe zone', 'postloop-x-header', 1500, 500, (ctx, w, h, c, m) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#0F172A');
+      g.addColorStop(0.55, '#1E1B4B');
+      g.addColorStop(1, '#4F46E5');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const orb = ctx.createRadialGradient(1280, 240, 20, 1280, 240, 320);
+      orb.addColorStop(0, 'rgba(124,58,237,0.55)');
+      orb.addColorStop(1, 'rgba(124,58,237,0)');
+      ctx.fillStyle = orb; ctx.fillRect(0, 0, w, h);
+
+      drawLogo(ctx, 320, 88, 52, false);
+      drawHandleTag(ctx, `${m.handle} · ${m.url}`, 1420, 114, false);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 66px ${FONT}`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(c.xH, 320, 180);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = `500 28px ${FONT}`;
+      ctx.fillText(c.xSub, 320, 274);
+      drawPill(ctx, c.xPill, 320, 355, 'rgba(255,255,255,0.14)', '#E0E7FF', 22, 22, 11);
+    }));
+
+    renders.push(makeCard(headersGrid, 'Instagram / Shorts Story Banner', 'Vertical 9:16 promo card', 'postloop-story', 1080, 1920, (ctx, w, h, c, m) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#0F172A');
+      g.addColorStop(0.5, '#312E81');
+      g.addColorStop(1, '#4F46E5');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      drawLogo(ctx, 90, 210, 62, false);
+      drawHandleTag(ctx, m.handle, 990, 241, false);
+      drawPill(ctx, c.stPill, 90, 355, 'rgba(234,88,12,0.28)', '#FED7AA', 26, 26, 12);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 92px ${FONT}`;
+      ctx.textBaseline = 'top';
+      wrapText(ctx, c.stH, 90, 455, 900, 106);
+
+      roundRect(ctx, 90, 960, 900, 470, 30);
+      ctx.fillStyle = 'rgba(15,23,42,0.52)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = `600 36px ${FONT}`;
+      c.stItems.forEach((it, idx) => ctx.fillText(it, 140, 1025 + idx * 78));
+
+      drawPill(ctx, c.stCta, 245, 1550, '#FFFFFF', '#312E81', 34, 44, 22);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#C7D2FE';
+      ctx.font = `700 26px ${FONT}`;
+      ctx.fillText(`${m.url} · ${m.handle}`, 540, 1680);
+      ctx.font = `500 22px ${FONT}`;
+      ctx.fillText(c.stFoot, 540, 1730);
+      ctx.textAlign = 'left';
+    }));
+
+    function rerenderAll() { renders.forEach((r) => r()); }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        rerenderAll();
+        notify(lang === 'hi' ? 'Switched all 10 banners to Hinglish!' : 'Switched all 10 banners to English!');
+      });
+    });
+
+    handleInput.addEventListener('input', rerenderAll);
+    urlInput.addEventListener('input', rerenderAll);
+
+    rerenderAll();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(rerenderAll);
+    }
+  </script>
+</body>
+</html>

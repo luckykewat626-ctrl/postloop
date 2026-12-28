@@ -1,0 +1,14 @@
+{
+  "name": "postloop-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Phase 2 backend starter for PostLoop (Cache, Rate Limit, Queue, Circuit Breaker, Idempotency, RBAC, Health & Backup).",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

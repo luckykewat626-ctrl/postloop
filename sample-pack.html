@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostLoop — Sample Before → After Content Pack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #F8FAFC; --surface: #FFFFFF; --ink: #0F172A; --muted: #475569; --border: #E2E8F0; --indigo: #4F46E5; --green: #047857; --green-soft: #ECFDF5; --red-soft: #FEF2F2; --red: #B91C1C; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 18px 60px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
+    a { color: var(--indigo); text-decoration: none; font-weight: 700; }
+    h1 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .lead { color: var(--muted); font-size: 1rem; margin-bottom: 26px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 24px; }
+    @media (min-width: 760px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .bad { background: var(--red-soft); border-color: #FECACA; }
+    .good { background: var(--green-soft); border-color: #A7F3D0; }
+    .pill { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .bad .pill { background: #FEE2E2; color: var(--red); }
+    .good .pill { background: #D1FAE5; color: var(--green); }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: #EEF2FF; color: var(--indigo); margin-bottom: 8px; }
+    pre { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; color: var(--ink); line-height: 1.55; margin-top: 6px; }
+    .cta-box { background: var(--ink); color: #fff; border-radius: 20px; padding: 32px 22px; text-align: center; margin-top: 28px; }
+    .cta-box p { color: #CBD5E1; margin: 10px 0 20px; }
+    .btn { display: inline-block; background: var(--indigo); color: #fff; padding: 12px 22px; border-radius: 11px; font-weight: 700; }
+    .meta-note { font-size: 0.8rem; color: var(--muted); margin-top: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="index.html" style="color:var(--ink); font-size:1.15rem;">← PostLoop</a>
+      <div style="display:flex; gap:16px; font-size:0.9rem;">
+        <a href="carousel.html">Export Carousel PNGs</a>
+        <a href="banners.html">Promo Banners</a>
+      </div>
+    </header>
+
+    <h1>Before → After Sample Pack</h1>
+    <p class="lead">Example showing how a raw, messy 90-second video transcript turns into polished, publish-ready posts you can send to prospective clients as proof.</p>
+
+    <div class="grid grid-2">
+      <div class="card bad">
+        <span class="pill">Before — Raw Transcript</span>
+        <pre>"uh so yeah basically most freelancers um they spend like 6 months fixing their portfolio website right, instead of actually messaging clients. And when they do message someone they send like a giant 10-page PDF proposal with no context and a big price... you know what I mean? So nobody replies. What actually worked for me was sending a 2-minute phone video showing 3 specific things broken on their booking page, plus a live demo link."</pre>
+      </div>
+      <div class="card good">
+        <span class="pill">After — PostLoop Output Summary</span>
+        <ul style="padding-left:18px; display:grid; gap:8px; font-size:0.92rem;">
+          <li><strong>3 Scroll-Stopping Reel Hooks</strong> ready to record</li>
+          <li><strong>1 X / Twitter Thread</strong> (crisp, scannable, under 280 chars/tweet)</li>
+          <li><strong>1 LinkedIn Authority Post</strong> built for saves &amp; comments</li>
+          <li><strong>7-Slide Instagram Carousel Outline</strong> (exportable as PNGs)</li>
+          <li><strong>1 Weekly Newsletter Draft</strong> + 7-day posting plan</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Reel / Short Hooks</span>
+        <pre>1. Stop polishing your portfolio for 6 months. Do this 2-minute habit instead.
+2. Here's why nobody replies to your freelance proposals (and the fix that gets instant responses).
+3. Send a 10-page PDF → get ignored. Send THIS instead → book discovery calls.</pre>
+      </div>
+
+      <div class="card">
+        <span class="tag">LinkedIn Post (Human-Polished)</span>
+        <pre>Most freelancers spend 6 months perfecting their portfolio.
+
+Then they wonder why zero clients reply.
+
+Here's the mistake I keep seeing:
+They finally reach out… and drop a 10-page PDF proposal with zero context and a price tag.
+
+Small business owners close that in 3 seconds.
+
+What actually gets replies:
+→ Open their site on your phone
+→ Record a 2-minute screen breakdown
+→ Point out 3 real leaks hurting their bookings
+→ Drop 1 clean demo link showing the fix
+
+Value before pitch beats long PDFs every single time.
+
+What's the worst cold pitch you've ever received?</pre>
+      </div>
+
+      <div class="card">
+        <span class="tag">X / Twitter Thread</span>
+        <pre>1/ Most freelancers stay stuck for 6 months doing the wrong work.
+They polish portfolios instead of sending outreach that earns replies.
+
+2/ The #1 outreach killer?
+Sending a cold lead a 10-page PDF proposal with a price and zero context.
+
+3/ Do this instead (takes 2 minutes):
+Record your phone screen looking at their actual website or booking link.
+
+4/ Call out 3 real leaks:
+• Slow load speed
+• Confusing contact form
+• No instant reply path
+
+5/ End with one clean demo showing how simple the flow should be.
+People reply to helpful proof—not generic pitches.</pre>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2>Want this built from your own video?</h2>
+      <p>Try the free browser tool right now—or join the Pro waitlist for automated AI rewrites &amp; PDF/video workflows.</p>
+      <a href="index.html#studio" class="btn">Try PostLoop Free →</a>
+    </div>
+    <p class="meta-note">Fictional example transcript used strictly for demonstration. Replace with your first client's approved sample pack once delivered.</p>
+  </div>
+</body>
+</html>

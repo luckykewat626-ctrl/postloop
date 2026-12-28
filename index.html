@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostLoop — Turn 1 Video Transcript Into 10 Content Assets</title>
+  <meta name="description" content="Paste any YouTube transcript, SRT/VTT captions, podcast notes, or blog post and instantly repurpose it into Shorts hooks, X threads, LinkedIn posts, carousels, and newsletters." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --muted-bg: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --indigo: #4F46E5;
+      --indigo-hover: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --orange: #C2410C;
+      --orange-soft: #FFF7ED;
+      --green: #047857;
+      --green-soft: #ECFDF5;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+      --container: 1140px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 6px; }
+
+    .container { max-width: var(--container); margin: 0 auto; padding: 0 18px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.18rem;
+      letter-spacing: -0.025em;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), #7C3AED);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .nav-links { display: none; gap: 24px; font-size: 0.92rem; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: var(--indigo); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+
+    .curr-toggle {
+      display: inline-flex;
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .curr-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      min-height: 28px;
+    }
+    .curr-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: background 160ms ease, transform 120ms ease, border-color 160ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--indigo); color: #fff; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.24); }
+    .btn-primary:hover:not(:disabled) { background: var(--indigo-hover); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--muted-bg); }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero { padding: 36px 0 24px; text-align: center; }
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid #C7D2FE;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(1.95rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      max-width: 780px;
+      margin: 0 auto 14px;
+    }
+    h1 span { color: var(--indigo); }
+    .hero p { font-size: 1.02rem; color: var(--muted); max-width: 640px; margin: 0 auto; }
+
+    /* App Layout */
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin: 24px 0 48px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-title { font-weight: 800; font-size: 1.02rem; }
+    .meta { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      min-height: 34px;
+    }
+    .chip:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+
+    textarea, .input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #FCFDFE;
+    }
+    textarea { min-height: 210px; padding: 12px 14px; line-height: 1.5; resize: vertical; margin-bottom: 12px; }
+    .input, select { min-height: 42px; padding: 8px 12px; }
+    textarea:focus, .input:focus, select:focus { outline: none; border-color: var(--indigo); background: #fff; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    label.lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+
+    .file-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      border: 1px dashed var(--indigo);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .file-label input { display: none; }
+
+    .backup-note {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--indigo);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: underline;
+      padding: 2px 0;
+    }
+
+    /* Search & Filter */
+    .search-bar {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-bar .input { padding-left: 36px; min-height: 40px; font-size: 0.86rem; }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      min-height: 32px;
+    }
+    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Skeleton Loader */
+    .skeleton-wrap { display: none; gap: 12px; }
+    .skeleton-wrap.show { display: grid; }
+    .skeleton-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+    }
+    .skel {
+      border-radius: 6px;
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.1s infinite linear;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .assets-list { display: grid; gap: 12px; }
+    .asset {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FCFDFE;
+      padding: 14px;
+    }
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .asset-name { font-size: 0.88rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .asset-actions { display: flex; align-items: center; gap: 6px; }
+    .like-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 140ms ease;
+    }
+    .like-btn.liked {
+      border-color: #FECDD3;
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+    .platform-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+    .platform-tag.orange { background: var(--orange-soft); color: var(--orange); }
+    .platform-tag.green { background: var(--green-soft); color: var(--green); }
+    .asset pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+      line-height: 1.55;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .asset-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Pagination */
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .empty {
+      text-align: center;
+      padding: 40px 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .empty h3 { font-size: 1rem; color: var(--ink); margin-bottom: 6px; }
+    .empty p { margin-bottom: 14px; font-size: 0.88rem; }
+
+    /* Info / Pricing */
+    section.info { padding: 54px 0; }
+    .alt { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 34px; }
+    .kicker { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--indigo); margin-bottom: 6px; }
+    h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .sec-head p { color: var(--muted); }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.featured { border: 2px solid var(--indigo); box-shadow: var(--shadow); }
+    .price { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+    .price small { font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    .plist { list-style: none; display: grid; gap: 8px; font-size: 0.88rem; color: var(--muted); margin-bottom: auto; }
+    .plist li { display: flex; gap: 8px; }
+
+    footer { padding: 28px 0 42px; text-align: center; font-size: 0.84rem; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 60;
+      max-width: calc(100% - 28px);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @media (min-width: 640px) { .row-2 { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 980px) { .app-grid { grid-template-columns: 0.9fr 1.1fr; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .skel { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        PostLoop
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#studio">Studio</a>
+        <a href="sample-pack.html">Sample</a>
+        <a href="carousel.html">Carousels</a>
+        <a href="banners.html">Banners</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="nav-right">
+        <div class="curr-toggle" role="group" aria-label="Currency">
+          <button type="button" class="curr-btn active" data-curr="USD" aria-pressed="true">USD</button>
+          <button type="button" class="curr-btn" data-curr="INR" aria-pressed="false">INR</button>
+        </div>
+        <a href="#studio" class="btn btn-primary btn-sm">Try Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-top">Hybrid Creator SaaS + Repurposing Service · ₹0 Browser MVP</div>
+      <h1>Turn 1 video transcript into <span>10 ready-to-post assets</span>.</h1>
+      <p>Paste a YouTube/podcast transcript, SRT captions, or rough notes. PostLoop extracts the strongest points and builds your Reels hooks, X thread, LinkedIn post, carousel, newsletter &amp; 7-day schedule instantly.</p>
+    </section>
+
+    <section id="studio" class="app-grid" aria-label="Content repurposing studio">
+      <!-- Input Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">1. Source Transcript / Notes</span>
+          <span class="meta" id="wordCount">0 words</span>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip" id="sampleTech">Sample: AI &amp; Freelancing</button>
+          <button type="button" class="chip" id="sampleBiz">Sample: Client Sales Tips</button>
+        </div>
+
+        <textarea id="sourceInput" placeholder="Paste your YouTube transcript, podcast text, blog draft, or .SRT/.VTT captions here (timestamps are automatically stripped)..."></textarea>
+
+        <div class="row-2">
+          <div>
+            <label class="lbl" for="voiceSelect">Voice / Style</label>
+            <select id="voiceSelect">
+              <option value="creator">Punchy Creator</option>
+              <option value="founder">B2B Founder / LinkedIn</option>
+              <option value="hinglish">Hinglish (India Reels)</option>
+              <option value="teacher">Clear Educator</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="topicInput">Topic / Keyword</label>
+            <input id="topicInput" class="input" type="text" placeholder="e.g., freelancing, AI tools" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="lbl" for="ctaInput">Your Call-to-Action (optional)</label>
+          <input id="ctaInput" class="input" type="text" placeholder="e.g., Comment 'GUIDE' or subscribe for weekly tips" />
+        </div>
+
+        <div class="file-row">
+          <label class="file-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload .TXT / .SRT / .VTT / .MD
+            <input type="file" id="fileInput" accept=".txt,.srt,.vtt,.md,text/plain" />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" id="clearBtn">Clear</button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:0.8rem; color:var(--muted);">
+          <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="useApiToggle" style="width:16px; height:16px; accent-color:var(--indigo);" />
+            Use Backend API (Cache + Rate Limit)
+          </label>
+          <span id="apiStatus" style="font-size:0.74rem; font-weight:700; color:var(--muted);">Local mode</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generateBtn" style="width:100%;">
+          Generate All 10 Content Assets
+        </button>
+
+        <div class="backup-note">
+          <span id="backupStatus">Auto-backup: ready</span>
+          <button type="button" class="link-btn" id="restoreBtn" style="display:none;">Restore last session</button>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">2. Generated Content Pack</span>
+          <span class="meta" id="packMeta">Ready</span>
+        </div>
+
+        <!-- Helpful Initial Empty State -->
+        <div id="emptyState" class="empty">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" style="margin-bottom:10px;"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+          <h3>No content pack yet</h3>
+          <p>Paste a transcript on the left or try a sample video to generate 10 ready-to-post assets in one click.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="emptySampleBtn">Load Sample Transcript</button>
+        </div>
+
+        <!-- Skeleton Loader -->
+        <div id="skeletonWrap" class="skeleton-wrap" aria-hidden="true">
+          <div class="skeleton-card"><div class="skel" style="height:18px; width:45%; margin-bottom:10px;"></div><div class="skel" style="height:12px; width:100%; margin-bottom:6px;"></div><div class="skel" style="height:12px; width:82%;"></div></div>
+          <div class="skeleton-card"><div class="skel" style="height:18px; width:52%; margin-bottom:10px;"></div><div class="skel" style="height:12px; width:96%; margin-bottom:6px;"></div><div class="skel" style="height:12px; width:74%;"></div></div>
+          <div class="skeleton-card"><div class="skel" style="height:18px; width:38%; margin-bottom:10px;"></div><div class="skel" style="height:12px; width:100%; margin-bottom:6px;"></div><div class="skel" style="height:12px; width:88%;"></div></div>
+        </div>
+
+        <div id="outputWrap" style="display:none;">
+          <!-- Debounced Search Box -->
+          <div class="search-bar">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" class="input" type="search" placeholder="Search assets (debounced 250ms)..." aria-label="Search generated assets" />
+          </div>
+
+          <div class="tabs" id="filterTabs" role="group" aria-label="Filter content pack">
+            <button type="button" class="tab active" data-cat="all">All (10)</button>
+            <button type="button" class="tab" data-cat="video">Video</button>
+            <button type="button" class="tab" data-cat="social">Social</button>
+            <button type="button" class="tab" data-cat="growth">Growth</button>
+            <button type="button" class="tab" data-cat="saved" id="savedTabBtn">Saved (0)</button>
+          </div>
+
+          <div class="assets-list" id="assetsList"></div>
+
+          <!-- Pagination -->
+          <div class="pager" id="pagerBar">
+            <button type="button" class="btn btn-outline btn-sm" id="prevPageBtn">← Prev</button>
+            <span id="pageInfo">Page 1 of 2</span>
+            <button type="button" class="btn btn-outline btn-sm" id="nextPageBtn">Next →</button>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary btn-sm" id="copyAllBtn">Copy All 10 Assets</button>
+            <button type="button" class="btn btn-outline btn-sm" id="downloadMdBtn">Download .MD</button>
+            <button type="button" class="btn btn-outline btn-sm" id="exportBackupBtn">Backup JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="assets-info" class="info alt">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">Why Creators Pay For This</div>
+        <h2>One long video shouldn't die after 24 hours</h2>
+        <p>PostLoop turns a single piece of recorded thinking into a full week of multi-platform distribution—built for both solo creators and paid done-for-you retainers.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Video Assets (3)</h3>
+          <p>5 scroll-stopping Short/Reel hooks, a tight 45-second script with visual beat cues, and 5 clickable title variations.</p>
+        </div>
+        <div class="card">
+          <h3>Social Posts (4)</h3>
+          <p>6-part X/Twitter thread (280-char checked), structured LinkedIn post, 7-slide Instagram carousel outline, and 3 punchy quote cards.</p>
+        </div>
+        <div class="card">
+          <h3>Email, SEO &amp; Plan (3)</h3>
+          <p>Newsletter email draft, search-ready description + tags/hashtags, and a simple 7-day posting schedule.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="info">
+    <div class="container">
+      <div class="sec-head">
+        <div class="kicker">Hybrid Revenue Model</div>
+        <h2>Free tool for reach. Service + SaaS for revenue.</h2>
+        <p>Sell done-for-you retainers to creators/founders today while growing the free browser tool into a recurring SaaS.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Free Browser Tool</h3>
+          <div class="price" data-usd="$0" data-inr="₹0">$0 <small>/ forever</small></div>
+          <ul class="plist">
+            <li>• Unlimited transcript/SRT cleaning &amp; repurposing</li>
+            <li>• 10 formatted assets per run</li>
+            <li>• One-click copy &amp; Markdown download</li>
+            <li>• 100% local (privacy-safe)</li>
+          </ul>
+          <a href="#studio" class="btn btn-outline">Start Repurposing</a>
+        </div>
+        <div class="card featured">
+          <h3>Pro AI SaaS <span style="font-size:0.75rem; color:var(--indigo);">(Phase 2)</span></h3>
+          <div class="price" data-usd="$9" data-inr="₹299">$9 <small>/ month</small></div>
+          <ul class="plist">
+            <li>• Direct YouTube URL / audio auto-transcript</li>
+            <li>• Brand-voice AI rewrite trained on your posts</li>
+            <li>• Auto carousel PNG exporter + scheduler sync</li>
+            <li>• Saved campaign library</li>
+          </ul>
+          <button type="button" class="btn btn-primary" data-open-modal="pro">Join Pro Waitlist</button>
+        </div>
+        <div class="card">
+          <h3>Done-For-You Retainer</h3>
+          <div class="price" data-usd="$199" data-inr="₹7,999">$199 <small>/ month</small></div>
+          <ul class="plist">
+            <li>• 4 long videos/mo → 40 multi-platform posts</li>
+            <li>• Human polish + hook optimization</li>
+            <li>• Carousel visuals &amp; captions delivered weekly</li>
+            <li>• Fast early cashflow with just 3–5 clients</li>
+          </ul>
+          <button type="button" class="btn btn-outline" data-open-modal="retainer">Book Creator Call</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>PostLoop</strong> — Creator Content Repurposing Engine · Built for India &amp; Global Creators<br />
+      <a href="sample-pack.html" style="text-decoration:underline;">Before/After Sample</a> ·
+      <a href="carousel.html" style="text-decoration:underline;">PNG Carousel Exporter</a> ·
+      <a href="banners.html" style="text-decoration:underline;">Promo Banners</a> ·
+      <a href="legal.html" style="text-decoration:underline;">Privacy, Terms &amp; Refunds</a> ·
+      <a href="mailto:luckykewat626@gmail.com" style="text-decoration:underline;">luckykewat626@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- Real Waitlist / Booking Modal -->
+  <dialog id="leadModal" style="margin:auto; width:min(92vw, 440px); border:1px solid var(--border); border-radius:18px; padding:22px; background:#fff; color:var(--ink); box-shadow:0 24px 60px rgba(15,23,42,0.22);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="modalTitle" style="font-size:1.1rem;">Join Pro Waitlist</strong>
+      <button type="button" id="closeModalBtn" class="btn btn-outline btn-sm" aria-label="Close">✕</button>
+    </div>
+    <p id="modalSub" style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">Get early access when automated YouTube import &amp; AI voice rewrites launch.</p>
+    <form id="leadForm" style="display:grid; gap:10px;">
+      <input id="leadEmail" class="input" type="email" required placeholder="you@example.com" />
+      <input id="leadNote" class="input" type="text" placeholder="Channel link or @handle (optional)" />
+      <button type="submit" class="btn btn-primary" style="width:100%;">Submit Request</button>
+    </form>
+    <div style="margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.78rem; color:var(--muted);">
+      <span style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a id="waDirectLink" href="#" target="_blank" rel="noopener" style="color:var(--indigo); font-weight:700; text-decoration:underline;">WhatsApp</a>
+        <a id="emailDirectLink" href="mailto:luckykewat626@gmail.com" style="color:var(--indigo); font-weight:700; text-decoration:underline;">Email Us</a>
+      </span>
+      <a href="legal.html#privacy" style="text-decoration:underline;">Privacy</a>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'postloop_backup_v1';
+    const WAITLIST_KEY = 'postloop_waitlist_local_v1';
+    const API_BASE = 'http://127.0.0.1:8787';
+    const CONTACT_EMAIL = 'luckykewat626@gmail.com';
+    const WHATSAPP_NUMBER = '916264927410';
+    const PAGE_SIZE = 5;
+
+    const SAMPLES = {
+      tech: {
+        topic: 'freelancing with AI',
+        cta: 'Comment "PLAYBOOK" and I will share the exact checklist.',
+        text: `00:00:00,000 --> 00:00:04,500
+Most freelancers think AI will replace them, but the truth is freelancers using AI are replacing the slow ones.
+
+00:00:04,500 --> 00:00:11,000
+Last month I watched a solo developer deliver a complete booking funnel in 48 hours instead of 3 weeks. That saved the client 15 hours a week and closed a $1,200 project immediately.
+
+00:00:11,000 --> 00:00:18,000
+Here is the 3-step shift you need right now. Step one: stop selling code or raw hours. Clients do not buy React components; they buy faster leads, fewer missed calls, and higher revenue.
+
+00:00:18,000 --> 00:00:25,000
+Step two: productize one repeatable workflow. Build a reusable template, keep 80% standardized, and customize the final 20% for each business.
+
+00:00:25,000 --> 00:00:32,000
+Step three: always attach a monthly care plan. Even 5 clients paying $150 a month gives you $750 recurring baseline revenue before you hunt for new projects.
+
+00:00:32,000 --> 00:00:39,000
+The biggest mistake beginners make is spending 6 months polishing their portfolio instead of sending 20 personalized audits every day to real businesses with broken mobile pages.`
+      },
+      biz: {
+        topic: 'closing agency clients',
+        cta: 'Save this post before your next discovery call.',
+        text: `Stop sending 10-page PDF proposals to cold leads who barely know you.
+90% of small business owners close the PDF the moment they see a huge wall of text and a price with zero context.
+Instead, record a 2-minute screen video reviewing their current funnel on your phone.
+Point out 3 real leaks: slow loading speed, a confusing contact form, and no instant reply when someone clicks their ad at 9 PM.
+Show one live working demo of how simple booking should feel in 2 taps.
+Always anchor pricing against the value of one new customer. If one dental patient or coaching client is worth $500, a $750 setup pays for itself with just 2 bookings.
+Never hang up a call without a clear next step: either start date, deposit link, or a scheduled 10-minute follow-up.`
+      }
+    };
+
+    const STOP_WORDS = new Set(['the','and','that','this','with','from','your','have','will','what','when','where','which','their','there','about','into','just','more','some','very','they','them','then','than','also','only','over','make','like','been','were','would','could','should','does','dont','cant','youre','thats','because','through','while','every','other','even','most','here','much','many','need','want','know']);
+
+    let currentAssets = [];
+    let likedIds = new Set();
+    let activeCat = 'all';
+    let searchQuery = '';
+    let currentPage = 1;
+    let isGenerating = false; // Client-side idempotency lock against double clicks
+
+    const sourceEl = document.getElementById('sourceInput');
+    const topicEl = document.getElementById('topicInput');
+    const ctaEl = document.getElementById('ctaInput');
+    const voiceEl = document.getElementById('voiceSelect');
+    const wordCountEl = document.getElementById('wordCount');
+    const emptyEl = document.getElementById('emptyState');
+    const skelEl = document.getElementById('skeletonWrap');
+    const outputWrap = document.getElementById('outputWrap');
+    const listEl = document.getElementById('assetsList');
+    const packMeta = document.getElementById('packMeta');
+    const searchInput = document.getElementById('searchInput');
+    const savedTabBtn = document.getElementById('savedTabBtn');
+    const pagerBar = document.getElementById('pagerBar');
+    const pageInfo = document.getElementById('pageInfo');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const generateBtn = document.getElementById('generateBtn');
+    const backupStatus = document.getElementById('backupStatus');
+    const restoreBtn = document.getElementById('restoreBtn');
+    const useApiToggle = document.getElementById('useApiToggle');
+    const apiStatus = document.getElementById('apiStatus');
+    const toast = document.getElementById('toast');
+
+    // Ready helper for Phase 2 backend API calls (timeout + no hung requests)
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function debounce(fn, delay = 250) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    function toastMsg(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastMsg._t);
+      toastMsg._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function saveBackup() {
+      try {
+        const payload = {
+          ts: new Date().toISOString(),
+          source: sourceEl.value,
+          topic: topicEl.value,
+          cta: ctaEl.value,
+          voice: voiceEl.value,
+          assets: currentAssets,
+          liked: [...likedIds]
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        backupStatus.textContent = `Auto-backup saved (${time})`;
+      } catch {
+        backupStatus.textContent = 'Auto-backup unavailable (storage full/blocked)';
+      }
+    }
+
+    function checkExistingBackup() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.source || (parsed.assets && parsed.assets.length))) {
+          restoreBtn.style.display = 'inline';
+        }
+      } catch { /* ignore corrupt backup */ }
+    }
+
+    restoreBtn.addEventListener('click', () => {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!data) return;
+        sourceEl.value = data.source || '';
+        topicEl.value = data.topic || '';
+        ctaEl.value = data.cta || '';
+        voiceEl.value = data.voice || 'creator';
+        currentAssets = Array.isArray(data.assets) ? data.assets : [];
+        likedIds = new Set(Array.isArray(data.liked) ? data.liked : []);
+        updateWordCount();
+        if (currentAssets.length) {
+          emptyEl.style.display = 'none';
+          outputWrap.style.display = 'block';
+          packMeta.textContent = `Restored ${currentAssets.length} assets`;
+          updateSavedCount();
+          renderAssets();
+        }
+        toastMsg('Last session restored from backup!');
+      } catch {
+        toastMsg('Could not restore backup.');
+      }
+    });
+
+    function cleanTranscript(raw) {
+      return raw
+        .replace(/WEBVTT/gi, '')
+        .replace(/^\d+\s*$/gm, '')
+        .replace(/\d{1,2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{3}.*$/gm, '')
+        .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\b(um+|uh+|you know|like I said)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function updateWordCount() {
+      const cleaned = cleanTranscript(sourceEl.value);
+      const n = cleaned ? cleaned.split(/\s+/).length : 0;
+      wordCountEl.textContent = `${n} words`;
+    }
+
+    function splitSentences(text) {
+      return (text.match(/[^.!?]+[.!?]*/g) || []).map((s) => s.trim()).filter((s) => s.length >= 22);
+    }
+
+    function scoreSentence(s) {
+      let score = 0;
+      if (/\d/.test(s)) score += 3;
+      if (/(%|₹|\$|step|mistake|truth|stop|never|always|secret|instead|because|result)/i.test(s)) score += 2.5;
+      if (s.length >= 45 && s.length <= 165) score += 2;
+      if (s.length > 220) score -= 1;
+      return score;
+    }
+
+    function pickTopKeywords(text, count = 6) {
+      const freq = {};
+      (text.toLowerCase().match(/[a-z]{4,}/g) || []).forEach((w) => {
+        if (!STOP_WORDS.has(w)) freq[w] = (freq[w] || 0) + 1;
+      });
+      return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, count).map(([w]) => w);
+    }
+
+    const trimTo = (s, max) => (s.length <= max ? s : s.slice(0, max - 1).trimEnd() + '…');
+    const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function buildAssets(cleaned) {
+      const sentences = splitSentences(cleaned);
+      const ranked = [...sentences].map((text, idx) => ({ text, idx, score: scoreSentence(text) })).sort((a, b) => b.score - a.score);
+      const topPoints = ranked.slice(0, 6).sort((a, b) => a.idx - b.idx).map((x) => x.text);
+      const coreLead = ranked[0]?.text || sentences[0];
+      const keywords = pickTopKeywords(cleaned, 6);
+      const topic = topicEl.value.trim() || keywords.slice(0, 2).join(' ') || 'this topic';
+      const voice = voiceEl.value;
+      const cta = ctaEl.value.trim() || (voice === 'hinglish'
+        ? 'Save karo & comment "START" agar full breakdown chahiye!'
+        : 'Save this post and reply if you want the full breakdown.');
+
+      const hookPrefix = voice === 'hinglish'
+        ? [`Sabse badi galti jo log ${topic} me karte hain:`, `Stop scrolling — ${topic} ke baare me yeh sach suno:`]
+        : voice === 'founder'
+        ? [`Most teams get ${topic} completely backwards.`, `Here is what actually works in ${topic} right now:`]
+        : [`Nobody talks about this side of ${topic}:`, `Stop doing ${topic} the hard way.`];
+
+      const p = (i) => topPoints[i] || sentences[i % sentences.length] || coreLead;
+
+      return {
+        sentencesCount: sentences.length,
+        assets: [
+          { id: 1, cat: 'video', tag: 'Short-Form', tagCls: 'orange', name: '5 Viral Video Hooks', text: [
+            `1. ${hookPrefix[0]} "${trimTo(coreLead, 110)}"`,
+            `2. ${hookPrefix[1]}`,
+            `3. Why 90% of people struggle with ${topic} (and the 3-step fix):`,
+            `4. I used to waste hours on ${topic} until I noticed this one pattern:`,
+            `5. Save this before you touch ${topic} again — #${Math.min(3, topPoints.length)} changes everything.`
+          ].join('\n') },
+          { id: 2, cat: 'video', tag: 'Reels / Shorts', tagCls: 'orange', name: '45-Second Video Script', text: [
+            `[0:00–0:03 | HOOK — bold caption on screen]`, `${hookPrefix[0]} ${trimTo(p(0), 115)}`, ``,
+            `[0:03–0:15 | POINT 1 — cut/zoom every 3s]`, `${p(1)}`, ``,
+            `[0:15–0:28 | POINT 2 — show B-roll or screen example]`, `${p(2)}`, ``,
+            `[0:28–0:39 | TAKEAWAY — simple text overlay]`, `${p(3)}`, ``,
+            `[0:39–0:45 | CTA]`, `${cta}`
+          ].join('\n') },
+          { id: 3, cat: 'video', tag: 'Packaging', tagCls: 'orange', name: '5 Clickable Titles', text: [
+            `1. Stop Making This ${capitalize(topic)} Mistake (Do This Instead)`,
+            `2. The Honest ${capitalize(topic)} Breakdown Nobody Gives You`,
+            `3. How to Fix ${capitalize(topic)} in 3 Simple Steps`,
+            `4. Why Most People Fail at ${capitalize(topic)}`,
+            `5. ${capitalize(topic)} Explained Simply (Beginner to Action)`
+          ].join('\n') },
+          { id: 4, cat: 'social', tag: 'X / Twitter', tagCls: '', name: '6-Part Thread (280-char safe)', text: [
+            `1/ ${trimTo(hookPrefix[0] + ' ' + coreLead, 265)}`,
+            `2/ ${trimTo(p(0), 268)}`,
+            `3/ ${trimTo(p(1), 268)}`,
+            `4/ ${trimTo(p(2), 268)}`,
+            `5/ ${trimTo(p(3), 268)}`,
+            `6/ TL;DR on ${topic}:\n• Focus on outcomes over busywork\n• Repeat what works\n• ${cta}`
+          ].join('\n\n---\n\n') },
+          { id: 5, cat: 'social', tag: 'LinkedIn', tagCls: '', name: 'LinkedIn Authority Post', text: [
+            voice === 'hinglish' ? `Sach bataun? ${capitalize(topic)} utna complex nahi hai.` : `${capitalize(topic)} isn't nearly as complicated as people make it.`, ``,
+            `${coreLead}`, ``, `Here are the core takeaways worth applying this week:`,
+            ...topPoints.slice(0, 4).map((pt) => `→ ${trimTo(pt, 160)}`), ``,
+            `Simple execution beats over-planning every single time.`, ``,
+            `Which of these do you see people miss most often?`, `— ${cta}`
+          ].join('\n') },
+          { id: 6, cat: 'social', tag: 'Instagram', tagCls: '', name: '7-Slide Carousel Outline', text: [
+            `Slide 1 (Cover): ${capitalize(topic)} — What Actually Works`,
+            `Slide 2 (Problem): ${trimTo(coreLead, 120)}`,
+            `Slide 3 (Point 1): ${trimTo(p(1), 120)}`,
+            `Slide 4 (Point 2): ${trimTo(p(2), 120)}`,
+            `Slide 5 (Point 3): ${trimTo(p(3), 120)}`,
+            `Slide 6 (Avoid): ${trimTo(p(4), 120)}`,
+            `Slide 7 (CTA): ${cta}`
+          ].join('\n\n') },
+          { id: 7, cat: 'social', tag: 'Stories / Cards', tagCls: '', name: '3 Punchy Quote Cards', text: topPoints.slice(0, 3).map((pt, i) => `Quote Card ${i + 1}:\n"${trimTo(pt, 130)}"`).join('\n\n') },
+          { id: 8, cat: 'growth', tag: 'Newsletter', tagCls: 'green', name: 'Email Newsletter Draft', text: [
+            `Subject: A quick lesson on ${topic}`, `Preview: ${trimTo(coreLead, 85)}`, ``,
+            `Hey {{First Name}},`, ``, `${coreLead}`, ``,
+            `Here is the short version you can actually use today:`,
+            ...topPoints.slice(0, 3).map((pt, i) => `${i + 1}. ${pt}`), ``,
+            `Next step: ${cta}`, ``, `Talk soon,`, `{{Your Name}}`
+          ].join('\n') },
+          { id: 9, cat: 'growth', tag: 'SEO', tagCls: 'green', name: 'Description, Keywords & Hashtags', text: [
+            `Description:`, `In this breakdown of ${topic}, we cover: ${topPoints.slice(0, 3).map((x) => trimTo(x, 70)).join(' | ')}.`, ``,
+            `Keywords: ${keywords.join(', ')}`,
+            `Hashtags: ${keywords.map((k) => `#${k}`).join(' ')} #growth #contentstrategy #tips`
+          ].join('\n') },
+          { id: 10, cat: 'growth', tag: 'Calendar', tagCls: 'green', name: '7-Day Distribution Plan', text: [
+            `Day 1 (Mon): Post LinkedIn breakdown + X/Twitter thread`,
+            `Day 2 (Tue): Upload 45-sec Reel / YouTube Short (Hook #1)`,
+            `Day 3 (Wed): Publish 7-slide Instagram Carousel`,
+            `Day 4 (Thu): Share Quote Card #1 as Story / Community post`,
+            `Day 5 (Fri): Send Newsletter email draft to list`,
+            `Day 6 (Sat): Repost Reel clip with Hook #2 (A/B test)`,
+            `Day 7 (Sun): Reply to comments & pick next week's top question`
+          ].join('\n') }
+        ]
+      };
+    }
+
+    useApiToggle.addEventListener('change', () => {
+      apiStatus.textContent = useApiToggle.checked ? 'API: 127.0.0.1:8787' : 'Local mode';
+    });
+
+    async function generateAssets() {
+      if (isGenerating) return; // Idempotency guard against rapid double clicks
+      const cleaned = cleanTranscript(sourceEl.value);
+      if (cleaned.length < 40) {
+        toastMsg('Paste a longer transcript or click a sample button.');
+        return;
+      }
+
+      isGenerating = true;
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating…';
+      emptyEl.style.display = 'none';
+      outputWrap.style.display = 'none';
+      skelEl.classList.add('show');
+
+      let res = null;
+      let sourceLabel = '';
+
+      if (useApiToggle.checked) {
+        try {
+          const resp = await fetchWithTimeout(`${API_BASE}/api/repurpose`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transcript: cleaned, topic: topicEl.value.trim(), voice: voiceEl.value })
+          }, 5000);
+          const data = await resp.json();
+          if (resp.ok) {
+            // Merge server-cached core result into UI pack format
+            const localFull = buildAssets(cleaned);
+            const serverMap = { hooks: 1, x_thread: 4, linkedin: 5, newsletter: 8 };
+            for (const a of (data.assets || [])) {
+              const target = localFull.assets.find((x) => x.id === serverMap[a.type]);
+              if (target && a.content) target.text = a.content;
+            }
+            res = localFull;
+            sourceLabel = data.cached ? 'API · CACHE HIT' : 'API · FRESH';
+            apiStatus.textContent = data.cached ? 'Connected (cache hit)' : 'Connected (fresh)';
+          } else {
+            apiStatus.textContent = `API ${resp.status}`;
+            toastMsg(data.error || `API error ${resp.status}`);
+          }
+        } catch {
+          apiStatus.textContent = 'Offline → fallback';
+          toastMsg('Backend offline — generated locally instead.');
+        }
+      }
+
+      // Finish with short shimmer if local mode ran synchronously
+      const finish = () => {
+        if (!res) {
+          res = buildAssets(cleaned);
+          sourceLabel = `${res.sentencesCount} sentences → 10 assets`;
+        }
+        currentAssets = res.assets;
+        activeCat = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        currentPage = 1;
+        document.querySelectorAll('#filterTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+        packMeta.textContent = sourceLabel;
+        skelEl.classList.remove('show');
+        outputWrap.style.display = 'block';
+        isGenerating = false;
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate All 10 Content Assets';
+        updateSavedCount();
+        renderAssets();
+        saveBackup();
+        toastMsg(sourceLabel.includes('CACHE') ? 'Served from backend cache!' : 'Generated 10 content assets!');
+      };
+
+      if (useApiToggle.checked) finish();
+      else setTimeout(finish, 260);
+    }
+
+    function updateSavedCount() {
+      savedTabBtn.textContent = `Saved (${likedIds.size})`;
+    }
+
+    function getFilteredAssets() {
+      const q = searchQuery.trim().toLowerCase();
+      return currentAssets.filter((a) => {
+        const catOk = activeCat === 'all' || (activeCat === 'saved' ? likedIds.has(a.id) : a.cat === activeCat);
+        const searchOk = !q || a.name.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q) || a.text.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+    }
+
+    function renderAssets() {
+      const filtered = getFilteredAssets();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      if (!filtered.length) {
+        pagerBar.style.display = 'none';
+        if (activeCat === 'saved') {
+          listEl.innerHTML = `<div class="empty"><h3>No saved assets yet</h3><p>Tap the heart icon on any asset card to bookmark your favorites here.</p><button type="button" class="btn btn-outline btn-sm" id="resetFilterBtn">Show All Assets</button></div>`;
+        } else {
+          listEl.innerHTML = `<div class="empty"><h3>No matching assets</h3><p>Nothing matched "${escapeHtml(searchQuery)}". Try a simpler keyword.</p><button type="button" class="btn btn-outline btn-sm" id="resetFilterBtn">Clear Search</button></div>`;
+        }
+        return;
+      }
+
+      listEl.innerHTML = pageItems.map((a) => {
+        const liked = likedIds.has(a.id);
+        return `
+        <article class="asset">
+          <div class="asset-top">
+            <div class="asset-name">
+              <span>${a.id}. ${escapeHtml(a.name)}</span>
+              <span class="platform-tag ${a.tagCls}">${escapeHtml(a.tag)}</span>
+            </div>
+            <div class="asset-actions">
+              <button type="button" class="like-btn ${liked ? 'liked' : ''}" data-like="${a.id}" aria-label="${liked ? 'Remove from saved' : 'Save asset'}" aria-pressed="${liked}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm copy-one" data-id="${a.id}">Copy</button>
+            </div>
+          </div>
+          <pre>${escapeHtml(a.text)}</pre>
+          <div class="asset-foot">
+            <span>${a.text.length} chars · ${a.text.split(/\s+/).length} words</span>
+            <span>Ready to paste</span>
+          </div>
+        </article>`;
+      }).join('');
+
+      pagerBar.style.display = totalPages > 1 ? 'flex' : 'none';
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${filtered.length} shown)`;
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
+    }
+
+    listEl.addEventListener('click', async (e) => {
+      const resetBtn = e.target.closest('#resetFilterBtn');
+      if (resetBtn) {
+        activeCat = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        currentPage = 1;
+        document.querySelectorAll('#filterTabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.cat === 'all'));
+        renderAssets();
+        return;
+      }
+
+      // Optimistic UI for Save / Like
+      const likeBtn = e.target.closest('.like-btn');
+      if (likeBtn) {
+        const id = Number(likeBtn.dataset.like);
+        const wasLiked = likedIds.has(id);
+        // 1. Instant UI update
+        if (wasLiked) likedIds.delete(id); else likedIds.add(id);
+        updateSavedCount();
+        renderAssets();
+        // 2. Persist; rollback if write fails
+        try {
+          saveBackup();
+          toastMsg(wasLiked ? 'Removed from Saved' : 'Saved to favorites');
+        } catch {
+          if (wasLiked) likedIds.add(id); else likedIds.delete(id);
+          updateSavedCount();
+          renderAssets();
+          toastMsg('Could not save — reverted.');
+        }
+        return;
+      }
+
+      const btn = e.target.closest('.copy-one');
+      if (!btn) return;
+      const item = currentAssets.find((a) => a.id === Number(btn.dataset.id));
+      if (!item) return;
+      try {
+        await navigator.clipboard.writeText(item.text);
+        toastMsg(`Copied: ${item.name}`);
+      } catch {
+        toastMsg('Select the text box to copy.');
+      }
+    });
+
+    // Debounced search (250ms)
+    const onSearchDebounced = debounce((val) => {
+      searchQuery = val;
+      currentPage = 1;
+      renderAssets();
+    }, 250);
+    searchInput.addEventListener('input', (e) => onSearchDebounced(e.target.value));
+
+    document.querySelectorAll('#filterTabs .tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        currentPage = 1;
+        document.querySelectorAll('#filterTabs .tab').forEach((b) => b.classList.toggle('active', b === btn));
+        renderAssets();
+      });
+    });
+
+    prevPageBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderAssets(); } });
+    nextPageBtn.addEventListener('click', () => { currentPage++; renderAssets(); });
+
+    function buildMarkdownPack() {
+      return `# PostLoop Content Pack\n\n` +
+        currentAssets.map((a) => `## ${a.id}. ${a.name} (${a.tag})\n\n${a.text}\n`).join('\n---\n\n');
+    }
+
+    document.getElementById('copyAllBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildMarkdownPack());
+        toastMsg('Copied all 10 assets!');
+      } catch { toastMsg('Use Download .MD instead.'); }
+    });
+
+    document.getElementById('downloadMdBtn').addEventListener('click', () => {
+      const blob = new Blob([buildMarkdownPack()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'postloop-content-pack.md'; a.click();
+      URL.revokeObjectURL(url);
+      toastMsg('Downloaded postloop-content-pack.md');
+    });
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const data = { exportedAt: new Date().toISOString(), topic: topicEl.value, cta: ctaEl.value, voice: voiceEl.value, liked: [...likedIds], assets: currentAssets };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'postloop-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      toastMsg('Exported postloop-backup.json');
+    });
+
+    function loadSample(key) {
+      sourceEl.value = SAMPLES[key].text;
+      topicEl.value = SAMPLES[key].topic;
+      ctaEl.value = SAMPLES[key].cta;
+      updateWordCount();
+      generateAssets();
+    }
+    document.getElementById('sampleTech').addEventListener('click', () => loadSample('tech'));
+    document.getElementById('sampleBiz').addEventListener('click', () => loadSample('biz'));
+    document.getElementById('emptySampleBtn').addEventListener('click', () => loadSample('tech'));
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        sourceEl.value = String(r.result || '');
+        updateWordCount();
+        saveBackup();
+        toastMsg(`Loaded ${f.name} (timestamps auto-cleaned)`);
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      sourceEl.value = ''; topicEl.value = ''; ctaEl.value = '';
+      currentAssets = []; likedIds.clear(); searchQuery = ''; searchInput.value = '';
+      updateWordCount(); updateSavedCount();
+      outputWrap.style.display = 'none';
+      emptyEl.style.display = 'block';
+      packMeta.textContent = 'Ready';
+    });
+
+    const debouncedInputUpdate = debounce(() => { updateWordCount(); saveBackup(); }, 200);
+    sourceEl.addEventListener('input', debouncedInputUpdate);
+    generateBtn.addEventListener('click', generateAssets);
+
+    document.querySelectorAll('.curr-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const curr = btn.dataset.curr;
+        document.querySelectorAll('.curr-btn').forEach((b) => {
+          const active = b.dataset.curr === curr;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('.price').forEach((el) => {
+          const val = curr === 'INR' ? el.dataset.inr : el.dataset.usd;
+          const small = el.querySelector('small').outerHTML;
+          el.innerHTML = `${val} ${small}`;
+        });
+      });
+    });
+
+    // Waitlist / Retainer Inquiry Modal
+    const leadModal = document.getElementById('leadModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSub = document.getElementById('modalSub');
+    const leadForm = document.getElementById('leadForm');
+    const waDirectLink = document.getElementById('waDirectLink');
+    let activePlan = 'pro';
+
+    document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePlan = btn.dataset.openModal;
+        const isRetainer = activePlan === 'retainer';
+        modalTitle.textContent = isRetainer ? 'Book Retainer Intro' : 'Join Pro Waitlist';
+        modalSub.textContent = isRetainer
+          ? 'Share your email & channel link to get a free sample pack from 1 of your videos.'
+          : 'Get early access when YouTube auto-import & AI voice rewrites launch.';
+        const waMsg = isRetainer
+          ? 'Hi PostLoop! I am interested in the Done-For-You content repurposing retainer.'
+          : 'Hi PostLoop! Please add me to the Pro AI waitlist.';
+        waDirectLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+        const emailEl = document.getElementById('emailDirectLink');
+        if (emailEl) emailEl.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(isRetainer ? 'PostLoop Retainer Inquiry' : 'PostLoop Pro Waitlist')}`;
+        if (typeof leadModal.showModal === 'function') leadModal.showModal();
+      });
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => leadModal.close());
+    leadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('leadEmail').value.trim();
+      const note = document.getElementById('leadNote').value.trim();
+      let sentToApi = false;
+      try {
+        const resp = await fetchWithTimeout(`${API_BASE}/api/waitlist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, plan: activePlan, note })
+        }, 4000);
+        if (resp.ok) sentToApi = true;
+      } catch { /* save locally as backup */ }
+      if (!sentToApi) {
+        try {
+          const list = JSON.parse(localStorage.getItem(WAITLIST_KEY) || '[]');
+          list.push({ email, plan: activePlan, note, ts: new Date().toISOString() });
+          localStorage.setItem(WAITLIST_KEY, JSON.stringify(list));
+        } catch { /* ignore */ }
+      }
+      leadForm.reset();
+      leadModal.close();
+      toastMsg(sentToApi ? 'Request saved to backend!' : 'Saved locally — tap WhatsApp or connect live backend!');
+    });
+
+    updateWordCount();
+    checkExistingBackup();
+  </script>
+</body>
+</html>
